@@ -4,6 +4,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/ziwei',
     name: 'ZiweiCenter',
+    redirect: '/ziwei/chart',
     meta: {
       title: '紫微斗数',
       icon: 'lucide:sparkles',
@@ -28,6 +29,15 @@ const routes: RouteRecordRaw[] = [
           activePath: '/ziwei/chart',
         },
         component: () => import('#/views/ziwei/chart/detail/index.vue'),
+      },
+      {
+        path: 'rag',
+        name: 'ZiweiRag',
+        meta: {
+          title: '古籍知识库',
+          activePath: '/ziwei/rag',
+        },
+        component: () => import('#/views/ziwei/rag/index.vue'),
       },
     ],
   },

@@ -40,6 +40,7 @@ async function handleDelete(row: ZiweiChartApi.ChartRespVO) {
   });
   try {
     await deleteChart(row.id!);
+    hideLoading();
     message.success($t('ui.actionMessage.deleteSuccess', ['命盘']));
     handleRefresh();
   } catch {

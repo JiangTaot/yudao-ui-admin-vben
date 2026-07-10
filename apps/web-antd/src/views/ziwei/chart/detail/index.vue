@@ -60,36 +60,64 @@ onMounted(() => {
 
     <BasicInfo :chart="chart" />
 
-    <div class="mt-4">
-      <Palaces
-        :palaces="chart.palaces"
-        :ming-gong="chart.mingGong"
-        :shen-gong="chart.shenGong"
-        :wuxing-ju="chart.wuxingJu"
-        :year-pillar="chart.yearPillar"
-        :month-pillar="chart.monthPillar"
-        :day-pillar="chart.dayPillar"
-        :hour-pillar="chart.hourPillar"
-      />
-    </div>
+    <div class="detail-layout">
+      <!-- 左侧：命盘卡片 -->
+      <div class="detail-left">
+        <Palaces
+          :chart-id="chart.id"
+          :palaces="chart.palaces"
+          :ming-gong="chart.mingGong"
+          :shen-gong="chart.shenGong"
+          :wuxing-ju="chart.wuxingJu"
+          :year-pillar="chart.yearPillar"
+          :month-pillar="chart.monthPillar"
+          :day-pillar="chart.dayPillar"
+          :hour-pillar="chart.hourPillar"
+        />
 
-    <div class="mt-4">
-      <NatalSihua :natal-sihua="chart.natalSihua" />
-    </div>
+        <div class="mt-4">
+          <NatalSihua :natal-sihua="chart.natalSihua" />
+        </div>
 
-    <div class="mt-4">
-      <Daxian :daxians="chart.daxians" />
-    </div>
+        <div class="mt-4">
+          <Daxian :daxians="chart.daxians" />
+        </div>
 
-    <div class="mt-4">
-      <ChartPatterns
-        :patterns="chart.patterns"
-        :pattern-details="chart.patternDetails"
-      />
-    </div>
+        <div class="mt-4">
+          <ChartPatterns
+            :patterns="chart.patterns"
+            :pattern-details="chart.patternDetails"
+          />
+        </div>
+      </div>
 
-    <div v-if="chart.id" class="mt-4">
-      <AiInterpret :chart-id="chart.id" />
+      <!-- 右侧：AI 解析 -->
+      <div v-if="chart.id" class="detail-right">
+        <AiInterpret :chart-id="chart.id" />
+      </div>
     </div>
   </Page>
 </template>
+
+<style scoped>
+.detail-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+.detail-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-right {
+  position: sticky;
+  top: 16px;
+  flex-shrink: 0;
+  width: 460px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+</style>
