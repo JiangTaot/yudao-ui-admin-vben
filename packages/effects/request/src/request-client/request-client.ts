@@ -75,6 +75,15 @@ class RequestClient {
 
     bindMethods(this);
 
+    // 确保 FormData 请求不设置 Content-Type，让浏览器自动追加
+    // multipart/form-data; boundary=----WebKitFormBoundary...
+    this.instance.interceptors.request.use((config) => {
+      if (config.data instanceof FormData && config.headers) {
+        config.headers.delete?.('Content-Type');
+      }
+      return config;
+    });
+
     // 实例化拦截器管理器
     const interceptorManager = new InterceptorManager(this.instance);
     this.addRequestInterceptor =

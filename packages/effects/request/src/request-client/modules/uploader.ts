@@ -27,15 +27,7 @@ class FileUploader {
       }
     });
 
-    const finalConfig: RequestClientConfig = {
-      ...config,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        ...config?.headers,
-      },
-    };
-
-    return this.client.post(url, formData, finalConfig);
+    return this.client.post(url, formData, config);
   }
 }
 

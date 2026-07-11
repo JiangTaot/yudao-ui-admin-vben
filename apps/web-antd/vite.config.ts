@@ -12,6 +12,7 @@ export default defineConfig(async () => {
             rewrite: (path) => path.replace(/^\/admin-api/, ''),
             // mock代理目标地址
             target: 'http://localhost:48080/admin-api',
+            timeout: 300_000,
             ws: true,
           },
         },

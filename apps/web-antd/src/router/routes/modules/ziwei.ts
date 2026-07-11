@@ -30,15 +30,6 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('#/views/ziwei/chart/detail/index.vue'),
       },
-      {
-        path: 'rag',
-        name: 'ZiweiRag',
-        meta: {
-          title: '古籍知识库',
-          activePath: '/ziwei/rag',
-        },
-        component: () => import('#/views/ziwei/rag/index.vue'),
-      },
     ],
   },
 ];

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import { Button, Card, Input, Radio, Spin, Switch, Tag } from 'ant-design-vue';
+import { Button, Card, Input, Radio, Spin, Tag } from 'ant-design-vue';
 
 import { interpretChart } from '#/api/ziwei/ai';
-import { searchRagKnowledge } from '#/api/ziwei/rag';
 
 const props = defineProps<{
   chartId: number;
@@ -16,7 +15,6 @@ const question = ref('');
 const answer = ref('');
 const error = ref('');
 const streamMode = ref(true);
-const ragEnhanced = ref(false);
 
 const PRESET_QUESTIONS = [
   { label: '整体运势', question: '请对这个命盘进行全面解读分析。' },
@@ -95,31 +93,19 @@ const structuredSections = computed<Section[]>(() => {
   return [{ title: '解读结果', icon: '📊', content: text.trim() }];
 });
 
-/** 获取 RAG 古籍上下文 */
-async function fetchRagContext(q: string): Promise<string> {
-  try {
-    const results = await searchRagKnowledge({ query: q, topK: 3 });
-    if (!results || results.length === 0) return '';
-    return results
-      .map(
-        (r, i) =>
-          `【古籍参考${i + 1}】《${r.bookTitle}》${r.chapter ? ` ${r.chapter}` : ''}：${r.content}`,
-      )
-      .join('\n\n');
-  } catch {
-    return '';
-  }
-}
-
 /** 流式解读 */
 async function doStreamInterpret(q: string) {
   const token = localStorage.getItem('token') || '';
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 300_000);
+
   try {
     const response = await fetch(
       `/admin-api/ziwei/ai/interpret/${props.chartId}/stream?question=${encodeURIComponent(q)}`,
       {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
       },
     );
 
@@ -149,8 +135,12 @@ async function doStreamInterpret(q: string) {
       }
     }
   } catch (error: any) {
-    error.value = `AI 解读失败：${error.message || '未知错误'}`;
+    error.value =
+      error.name === 'AbortError'
+        ? 'AI 解读超时（5分钟），请简化问题后重试'
+        : `AI 解读失败：${error.message || '未知错误'}`;
   } finally {
+    clearTimeout(timeoutId);
     loading.value = false;
     streaming.value = false;
   }
@@ -163,22 +153,12 @@ async function doInterpret(q: string) {
   answer.value = '';
   error.value = '';
 
-  // RAG 增强：先检索古籍
-  let fullQuestion = q;
-  if (ragEnhanced.value) {
-    streaming.value = true;
-    const ragCtx = await fetchRagContext(q);
-    if (ragCtx) {
-      fullQuestion = `请基于以下古籍知识进行解读：\n\n${ragCtx}\n\n---\n问题：${q}`;
-    }
-  }
-
   if (streamMode.value) {
     streaming.value = true;
-    await doStreamInterpret(fullQuestion);
+    await doStreamInterpret(q);
   } else {
     try {
-      const result = await interpretChart(props.chartId, fullQuestion);
+      const result = await interpretChart(props.chartId, q);
       answer.value = result;
     } catch (error: any) {
       error.value = `AI 解读失败：${error.message || '未知错误'}`;
@@ -216,14 +196,6 @@ function handleAsk() {
         <Radio :value="true">流式输出</Radio>
         <Radio :value="false">一次性输出</Radio>
       </Radio.Group>
-      <span class="mode-switch">
-        <Switch
-          v-model:checked="ragEnhanced"
-          :disabled="streaming"
-          size="small"
-        />
-        <span class="ml-1 text-xs text-gray-500">古籍增强</span>
-      </span>
     </div>
 
     <!-- 预设问题按钮 -->
@@ -261,9 +233,7 @@ function handleAsk() {
     <!-- 加载状态 -->
     <div v-if="loading" class="answer-loading">
       <Spin />
-      <span class="loading-text">
-        {{ ragEnhanced ? 'AI 正在结合古籍解读命盘...' : 'AI 正在解读命盘...' }}
-      </span>
+      <span class="loading-text"> AI 正在解读命盘... </span>
     </div>
 
     <!-- 错误提示 -->

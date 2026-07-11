@@ -8,8 +8,11 @@ import { Button, Card, Spin, Tag } from 'ant-design-vue';
 import { interpretPalace } from '#/api/ziwei/ai';
 
 const props = defineProps<{
+  birthPlace: string;
+  birthTime: string;
   chartId: number;
   dayPillar: string;
+  gender: number;
   hourPillar: string;
   mingGong: string;
   monthPillar: string;
@@ -318,21 +321,31 @@ const sifangLines = computed(() => {
         </template>
       </div>
 
-      <!-- 中心区域 -->
+      <!-- 中心区域：基本信息 -->
       <div class="center-cell">
         <div class="center-content">
+          <!-- 第一行：性别 + 出生时间 + 出生地点 -->
+          <div class="center-basic-row">
+            <span class="center-gender">{{ gender === 1 ? '男' : '女' }}</span>
+            <span class="center-sep">|</span>
+            <span class="center-birth-time">{{ birthTime }}</span>
+            <span v-if="birthPlace" class="center-sep">|</span>
+            <span v-if="birthPlace" class="center-birth-place">{{
+              birthPlace
+            }}</span>
+          </div>
+          <!-- 第二行：命宫 / 身宫 / 五行局 -->
           <div class="center-row">
             <span class="center-label">命宫</span>
             <span class="center-value">{{ mingGong }}</span>
-          </div>
-          <div class="center-row">
+            <span class="center-row-sep">|</span>
             <span class="center-label">身宫</span>
             <span class="center-value">{{ shenGong }}</span>
-          </div>
-          <div class="center-row">
+            <span class="center-row-sep">|</span>
             <span class="center-label">五行局</span>
             <span class="center-value">{{ wuxingJu }}</span>
           </div>
+          <!-- 第三行：四柱 -->
           <div class="center-pillars">
             <div class="pillar-item">
               <span class="pillar-label">年</span>
@@ -476,23 +489,64 @@ const sifangLines = computed(() => {
 
 .center-row {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   align-items: center;
   justify-content: center;
   margin-bottom: 2px;
 }
 
 .center-label {
-  min-width: 28px;
-  font-size: 10px;
+  min-width: 20px;
+  font-size: 12px;
   color: #999;
   text-align: right;
 }
 
 .center-value {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #1a1a1a;
+}
+
+.center-row-sep {
+  margin: 0 2px;
+  font-size: 10px;
+  color: #d9d9d9;
+}
+
+.center-basic-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #e8e0d5;
+}
+
+.center-gender {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.center-sep {
+  font-size: 10px;
+  color: #d9d9d9;
+}
+
+.center-birth-time {
+  font-size: 13px;
+  color: #333;
+}
+
+.center-birth-place {
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: #333;
+  white-space: nowrap;
 }
 
 .center-pillars {
@@ -512,12 +566,12 @@ const sifangLines = computed(() => {
 }
 
 .pillar-label {
-  font-size: 9px;
+  font-size: 10px;
   color: #bbb;
 }
 
 .pillar-value {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: #1a1a1a;
   letter-spacing: 1px;
@@ -533,7 +587,7 @@ const sifangLines = computed(() => {
 }
 
 .cell-name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: #1a1a1a;
 }
@@ -551,21 +605,23 @@ const sifangLines = computed(() => {
   align-items: center;
   justify-content: center;
   margin-bottom: 1px;
-  font-size: 10px;
+  font-size: 12px;
   color: #666;
 }
 
 .cell-dizhi {
+  font-size: 12px;
   font-weight: 600;
   color: #e6a23c;
 }
 
 .cell-tiangan {
+  font-size: 12px;
   color: #8c8c8c;
 }
 
 .cell-daxian {
-  font-size: 9px;
+  font-size: 10px;
   color: #e6a23c;
 }
 
@@ -595,7 +651,7 @@ const sifangLines = computed(() => {
 
 /* 竖向星名 */
 .star-name-v {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: 1px;
@@ -604,12 +660,12 @@ const sifangLines = computed(() => {
 }
 
 .star-item.aux .star-name-v {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .star-name-v.minor {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
   opacity: 0.75;
@@ -617,7 +673,7 @@ const sifangLines = computed(() => {
 
 /* 横向亮度标注 */
 .brightness-h {
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1;
   color: inherit;
   opacity: 0.6;
@@ -629,9 +685,9 @@ const sifangLines = computed(() => {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 12px;
-  height: 12px;
-  font-size: 9px;
+  width: 14px;
+  height: 14px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1;
   color: #fff;
@@ -639,9 +695,9 @@ const sifangLines = computed(() => {
 }
 
 .sihua-dot.sm {
-  width: 10px;
-  height: 10px;
-  font-size: 8px;
+  width: 12px;
+  height: 12px;
+  font-size: 9px;
 }
 
 .cell-empty {

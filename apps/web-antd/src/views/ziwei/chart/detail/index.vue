@@ -11,10 +11,6 @@ import { getChart } from '#/api/ziwei/chart';
 import { TableAction } from '#/components/table-action';
 
 import AiInterpret from './modules/ai-interpret.vue';
-import BasicInfo from './modules/basic-info.vue';
-import ChartPatterns from './modules/chart-patterns.vue';
-import Daxian from './modules/daxian.vue';
-import NatalSihua from './modules/natal-sihua.vue';
 import Palaces from './modules/palaces.vue';
 
 const route = useRoute();
@@ -58,8 +54,6 @@ onMounted(() => {
       />
     </template>
 
-    <BasicInfo :chart="chart" />
-
     <div class="detail-layout">
       <!-- 左侧：命盘卡片 -->
       <div class="detail-left">
@@ -73,22 +67,10 @@ onMounted(() => {
           :month-pillar="chart.monthPillar"
           :day-pillar="chart.dayPillar"
           :hour-pillar="chart.hourPillar"
+          :gender="chart.gender"
+          :birth-time="`${chart.solarYear}年${chart.solarMonth}月${chart.solarDay}日 ${String(chart.solarHour).padStart(2, '0')}:${String(chart.solarMinute).padStart(2, '0')}`"
+          :birth-place="chart.birthPlace"
         />
-
-        <div class="mt-4">
-          <NatalSihua :natal-sihua="chart.natalSihua" />
-        </div>
-
-        <div class="mt-4">
-          <Daxian :daxians="chart.daxians" />
-        </div>
-
-        <div class="mt-4">
-          <ChartPatterns
-            :patterns="chart.patterns"
-            :pattern-details="chart.patternDetails"
-          />
-        </div>
       </div>
 
       <!-- 右侧：AI 解析 -->
